@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name">Barudoko</string>
+
+    <!-- Header & Stats -->
+    <string name="wordmark">Barudoko</string>
+    <string name="stat_level_label">ئاست</string>
+    <string name="cd_hearts_label">ژیان: %1$d لە %2$d</string>
+    <string name="cd_board_label">تەختەی یاری</string>
+    <string name="cd_cell_empty">ڕیز %1$d، ستوون %2$d</string>
+    <string name="cd_cell_nut">ڕیز %1$d، ستوون %2$d، قەزوان</string>
+    <string name="cd_cell_mark">ڕیز %1$d، ستوون %2$d، نیشانە</string>
+    <string name="cd_toggle_theme">گۆڕینی ڕووکار</string>
+
+    <!-- How-to Instructions -->
+    <string name="howto_keys_before">کلیک یان ڕاکێشان = ✕  ·  دوو کلیک = </string>
+    <string name="howto_rule_before">لە هەر ڕەنگ، ڕیز و ستوونێکدا تەنها یەک </string>
+    <string name="howto_rule_after"> بێت. ئەوان نابێت بە یەکەوە بنووسێن، تەنانەت بە لاریش.</string>
+
+    <!-- Actions -->
+    <string name="action_undo">گەڕانەوە</string>
+    <string name="action_hint">یارمەتی</string>
+    <string name="action_restart">دووبارە</string>
+    <string name="cd_hint_remaining">یارمەتی ماوە: %1$d</string>
+
+    <!-- Win & Lose Overlays -->
+    <string name="win_title">ئافەرین!</string>
+    <string name="win_level_prefix">ئاستی </string>
+    <string name="win_level_suffix"> تەواو بوو</string>
+    <string name="win_time_prefix">کات: </string>
+    <string name="win_next_level">ئاستی دواتر</string>
+
+    <string name="lose_title">ژیانەکانت تەواو بوون</string>
+    <string name="lose_body">هەوڵ بدەرەوە، هەمان ئاستە.</string>
+    <string name="lose_retry">دووبارە</string>
+
+    <!-- Accessibility -->
+    <string name="cd_chestnut">قەزوان</string>
+</resources>

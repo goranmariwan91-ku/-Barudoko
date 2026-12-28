@@ -1,0 +1,672 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Barudoko</title>
+<meta name="claude:search" content="Logic puzzle in the style of Queens. Place one chestnut in every colour region, row and column of an 8x8, 9x9 or 10x10 board, and no two chestnuts may touch, even diagonally. A single tap marks a cell with an X and a double tap places the chestnut. Endless generated levels with hearts, hints and undo. Kurdish Sorani interface. Similar to Queens or Blodoku.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap">
+<style>
+/* Layout: one centred column. Gradient wordmark with a chestnut, stats row (level, progress and time, hearts), square candy-coloured board with thick region borders, a short how-to, three chunky action buttons. Light is a soft lavender-to-peach wash; dark is deep plum. */
+:root {
+  --bg: #F4EEFF;
+  --bg-grad: linear-gradient(165deg, #F3ECFF 0%, #FFEAF3 55%, #FFF1DF 100%);
+  --ink: #2A1F4D;
+  --soft: #6A5F94;
+  --card: #FFFFFF;
+  --line: #2A1F4D;
+  --grid: rgba(42, 31, 77, 0.24);
+  --accent: #FF5A8A;
+  --accent-ink: #FFFFFF;
+  --chip: #E6DDFF;
+  --danger: #E5384F;
+  --g1: #FF4F8B;
+  --g2: #FF8A2B;
+  --piece-bg: rgba(255, 255, 255, 0.78);
+  --shadow: rgba(42, 31, 77, 0.2);
+  --r0: #FF9EB5; --r1: #FFC857; --r2: #8FE388; --r3: #6EC1FF; --r4: #B79CFF;
+  --r5: #FFF06B; --r6: #FF9B6B; --r7: #5EE0C8; --r8: #E3B78B; --r9: #A9B7D6;
+  --font-ui: "Noto Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --font-num: "Fredoka", "Noto Sans Arabic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1A1440;
+    --bg-grad: linear-gradient(165deg, #1B1545 0%, #2A1640 60%, #231633 100%);
+    --ink: #F1EDFF; --soft: #B5AEE0; --card: #261F4F;
+    --line: #0E0B24; --grid: rgba(255, 255, 255, 0.22);
+    --accent: #FF7AA6; --accent-ink: #1B1030; --chip: #332C66; --danger: #FF6B7D;
+    --g1: #FF8FB0; --g2: #FFB45E;
+    --piece-bg: rgba(255, 248, 236, 0.88); --shadow: rgba(0, 0, 0, 0.35);
+    --r0: #C2476F; --r1: #C99416; --r2: #3F9E52; --r3: #2F83C9; --r4: #7D5BD6;
+    --r5: #A8A52A; --r6: #CC6532; --r7: #249E8E; --r8: #9A7656; --r9: #5F72A0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1A1440;
+  --bg-grad: linear-gradient(165deg, #1B1545 0%, #2A1640 60%, #231633 100%);
+  --ink: #F1EDFF; --soft: #B5AEE0; --card: #261F4F;
+  --line: #0E0B24; --grid: rgba(255, 255, 255, 0.22);
+  --accent: #FF7AA6; --accent-ink: #1B1030; --chip: #332C66; --danger: #FF6B7D;
+  --g1: #FF8FB0; --g2: #FFB45E;
+  --piece-bg: rgba(255, 248, 236, 0.88); --shadow: rgba(0, 0, 0, 0.35);
+  --r0: #C2476F; --r1: #C99416; --r2: #3F9E52; --r3: #2F83C9; --r4: #7D5BD6;
+  --r5: #A8A52A; --r6: #CC6532; --r7: #249E8E; --r8: #9A7656; --r9: #5F72A0;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg); background-image: var(--bg-grad); background-repeat: no-repeat;
+  color: var(--ink); font-family: var(--font-ui); -webkit-text-size-adjust: 100%;
+}
+.app {
+  max-width: 520px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 12px;
+  padding-top: 10px; padding-bottom: 18px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.top { display: flex; align-items: center; justify-content: center; gap: 10px; direction: ltr; }
+.logo { font-size: 34px; line-height: 1; filter: drop-shadow(0 2px 0 var(--shadow)); }
+.word {
+  margin: 0; font: 700 32px/1.1 var(--font-num); letter-spacing: 0.5px;
+  background: linear-gradient(90deg, var(--g1), var(--g2));
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+}
+
+.stats { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px;
+  background: var(--card); border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 999px;
+  font: 600 15px var(--font-ui);
+}
+.pill .n { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 600; }
+.pill .sep { color: var(--soft); }
+.hearts { gap: 4px; padding: 0 10px; }
+.heart { width: 22px; height: 22px; fill: var(--danger); stroke: var(--danger); stroke-width: 1.5; stroke-linejoin: round; }
+.heart.lost { fill: none; opacity: 0.45; }
+
+.board {
+  --n: 10; --cs: 32px;
+  width: min(100%, calc(100vh - 310px)); width: min(100%, calc(100dvh - 310px));
+  min-width: 260px; margin: 0 auto; aspect-ratio: 1; box-sizing: border-box;
+  display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr);
+  border: 3px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--card);
+  box-shadow: 0 6px 0 var(--shadow);
+  direction: ltr; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.board.busy { opacity: 0.45; }
+.cell {
+  position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; margin: 0; padding: 0;
+  border-style: solid; border-width: 0 1px 1px 0; border-color: var(--grid);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 60%);
+  -webkit-appearance: none; appearance: none; font: inherit; color: var(--line);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.cell:active { filter: brightness(1.08); }
+.cell:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 2; }
+.cell .piece {
+  width: 80%; height: 80%; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--piece-bg); box-shadow: 0 2px 0 var(--shadow);
+  animation: pop 0.18s ease-out;
+}
+.nut {
+  font-size: calc(var(--cs) * 0.5); line-height: 1;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+}
+.cell .mk { width: 34%; height: 34%; opacity: 0.55; }
+.cell.bad { outline: 3px solid var(--danger); outline-offset: -3px; z-index: 1; }
+.cell.shake { animation: shake 0.3s linear; }
+.cell.hint { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 1; }
+@keyframes pop { from { transform: scale(0.5); } to { transform: scale(1); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes fall { from { transform: translateY(0) rotate(0deg); } to { transform: translateY(115vh) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .cell .piece, .cell.shake, .big-nut { animation: none; }
+  .confetti { display: none; }
+}
+
+.howto { display: flex; flex-direction: column; gap: 4px; text-align: center; }
+.howto p { margin: 0; }
+.howto .keys { font-size: 14px; font-weight: 600; line-height: 1.8; }
+.howto .rule { font-size: 12px; line-height: 1.8; color: var(--soft); }
+.howto .em { font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; }
+
+.actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.act {
+  position: relative; min-height: 64px; min-width: 0; padding: 6px 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 14px;
+  background: var(--card); color: var(--ink); font: 600 13px var(--font-ui); cursor: pointer;
+}
+.act svg { width: 22px; height: 22px; }
+.act:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
+.act:disabled { opacity: 0.45; cursor: default; }
+.badge {
+  position: absolute; top: -9px; right: -5px; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box;
+  border-radius: 11px; border: 2px solid var(--line); background: var(--accent); color: var(--accent-ink);
+  font: 700 12px/18px var(--font-num); text-align: center;
+}
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; overflow: hidden; background: rgba(26, 20, 64, 0.6); }
+.confetti { position: absolute; inset: 0; pointer-events: none; }
+.confetti span {
+  position: absolute; top: -50px; line-height: 1;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  animation: fall linear infinite;
+}
+.card {
+  position: relative; width: min(100%, 340px); box-sizing: border-box; padding: 22px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+  background: var(--card); color: var(--ink); border: 3px solid var(--line); border-radius: 20px;
+  box-shadow: 0 6px 0 var(--shadow);
+}
+.big-nut { font-size: 64px; line-height: 1; font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; animation: pop 0.35s ease-out; }
+.card h2 { margin: 0; font-size: 24px; font-weight: 700; }
+.card p { margin: 0; font-size: 15px; line-height: 1.7; }
+.card .n { font-family: var(--font-num); font-weight: 600; }
+.primary {
+  min-height: 48px; margin-top: 6px; padding: 0 28px; border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 14px;
+  background: var(--accent); color: var(--accent-ink); font: 700 16px var(--font-ui); cursor: pointer;
+}
+</style>
+
+<div class="app" dir="rtl" lang="ckb">
+  <div class="top">
+    <span class="logo" aria-hidden="true">🌰</span>
+    <h1 class="word">Barudoko</h1>
+  </div>
+
+  <div class="stats">
+    <div class="pill"><span>ئاست</span> <span class="n" id="level">1</span></div>
+    <div class="pill"><span class="n" id="prog">0/10</span><span class="sep">·</span><span class="n" id="time">00:00</span></div>
+    <div class="pill hearts" id="hearts" role="img" aria-label="ژیان"></div>
+  </div>
+
+  <div class="board" id="board" role="group" aria-label="تەختەی یاری"></div>
+
+  <div class="howto">
+    <p class="keys">یەک کلیک = نیشانەی ✕ &nbsp;·&nbsp; دوو کلیک = <span class="em">🌰</span></p>
+    <p class="rule">لە هەر ڕەنگ، ڕیز و ستوونێکدا تەنها یەک <span class="em">🌰</span> بێت. ئەوان نابێت بە یەکەوە بنووسێن، تەنانەت بە لاریش.</p>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="act" id="undo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+      <span>گەڕانەوە</span>
+    </button>
+    <button type="button" class="act" id="hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+      <span>یارمەتی</span>
+      <span class="badge" id="hintN">3</span>
+    </button>
+    <button type="button" class="act" id="restart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>
+      <span>دووبارە</span>
+    </button>
+  </div>
+</div>
+
+<div class="overlay" id="ov" hidden>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="card" id="card" role="dialog" aria-modal="true"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /*GEN-START*/
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function hash2(a, b) {
+    var h = Math.imul(a ^ 0x9E3779B9, 0x85EBCA6B) ^ Math.imul(b + 0x7F4A7C15, 0xC2B2AE35);
+    h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D); h ^= h >>> 12;
+    return h >>> 0;
+  }
+  function shuffle(a, rng) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = (rng() * (i + 1)) | 0, t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function randomQueens(N, rng) {
+    var cols = new Array(N), used = new Array(N);
+    var i;
+    for (i = 0; i < N; i++) used[i] = false;
+    function rec(r) {
+      if (r === N) return true;
+      var order = [];
+      for (var k = 0; k < N; k++) order.push(k);
+      shuffle(order, rng);
+      for (var q = 0; q < N; q++) {
+        var c = order[q];
+        if (used[c]) continue;
+        if (r > 0 && Math.abs(c - cols[r - 1]) <= 1) continue;
+        used[c] = true; cols[r] = c;
+        if (rec(r + 1)) return true;
+        used[c] = false;
+      }
+      return false;
+    }
+    rec(0);
+    return cols;
+  }
+  function growRegions(N, sol, rng) {
+    var reg = [], cand = [], i;
+    for (i = 0; i < N * N; i++) reg.push(-1);
+    var D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    function addNeighbors(idx, id) {
+      var r = (idx / N) | 0, c = idx % N;
+      for (var d = 0; d < 4; d++) {
+        var nr = r + D[d][0], nc = c + D[d][1];
+        if (nr < 0 || nc < 0 || nr >= N || nc >= N) continue;
+        var ni = nr * N + nc;
+        if (reg[ni] === -1) cand.push([ni, id]);
+      }
+    }
+    for (i = 0; i < N; i++) reg[i * N + sol[i]] = i;
+    for (i = 0; i < N; i++) addNeighbors(i * N + sol[i], i);
+    var left = N * N - N;
+    while (left > 0 && cand.length) {
+      var k = (rng() * cand.length) | 0, item = cand[k];
+      cand[k] = cand[cand.length - 1]; cand.pop();
+      if (reg[item[0]] !== -1) continue;
+      reg[item[0]] = item[1]; left--;
+      addNeighbors(item[0], item[1]);
+    }
+    return reg;
+  }
+  function countSolutions(N, reg, limit) {
+    var usedCol = [], usedReg = [], count = 0, i;
+    for (i = 0; i < N; i++) { usedCol.push(false); usedReg.push(false); }
+    function rec(r, prevC) {
+      if (r === N) { count++; return count >= limit; }
+      for (var c = 0; c < N; c++) {
+        if (usedCol[c] || Math.abs(c - prevC) <= 1) continue;
+        var g = reg[r * N + c];
+        if (usedReg[g]) continue;
+        usedCol[c] = true; usedReg[g] = true;
+        if (rec(r + 1, c)) return true;
+        usedCol[c] = false; usedReg[g] = false;
+      }
+      return false;
+    }
+    rec(0, -9);
+    return count;
+  }
+  /* true when region id stays one connected piece after cell idx is taken out of it */
+  function connectedWithout(N, reg, idx, id) {
+    var total = 0, start = -1, i;
+    for (i = 0; i < N * N; i++) {
+      if (reg[i] === id && i !== idx) { total++; if (start < 0) start = i; }
+    }
+    if (total === 0) return false;
+    var seen = {}, stack = [start], reached = 0;
+    seen[start] = true;
+    while (stack.length) {
+      var cur = stack.pop(); reached++;
+      var r = (cur / N) | 0, c = cur % N;
+      var nb = [];
+      if (r > 0) nb.push(cur - N);
+      if (r < N - 1) nb.push(cur + N);
+      if (c > 0) nb.push(cur - 1);
+      if (c < N - 1) nb.push(cur + 1);
+      for (var k = 0; k < nb.length; k++) {
+        var n = nb[k];
+        if (n !== idx && reg[n] === id && !seen[n]) { seen[n] = true; stack.push(n); }
+      }
+    }
+    return reached === total;
+  }
+  /* first solution that differs from sol, or null when sol is the only one */
+  function findOther(N, reg, sol) {
+    var usedCol = [], usedReg = [], cur = [], i;
+    for (i = 0; i < N; i++) { usedCol.push(false); usedReg.push(false); cur.push(-1); }
+    var found = null;
+    function rec(r, prevC) {
+      if (r === N) {
+        for (var k = 0; k < N; k++) if (cur[k] !== sol[k]) { found = cur.slice(); return true; }
+        return false;
+      }
+      for (var c = 0; c < N; c++) {
+        if (usedCol[c] || Math.abs(c - prevC) <= 1) continue;
+        var g = reg[r * N + c];
+        if (usedReg[g]) continue;
+        usedCol[c] = true; usedReg[g] = true; cur[r] = c;
+        if (rec(r + 1, c)) return true;
+        usedCol[c] = false; usedReg[g] = false;
+      }
+      return false;
+    }
+    rec(0, -9);
+    return found;
+  }
+  /* while another solution exists, move one of its cells into a neighbouring region so it stops being valid */
+  function repair(N, reg, sol, rng, maxIter) {
+    for (var it = 0; it < maxIter; it++) {
+      var other = findOther(N, reg, sol);
+      if (!other) return true;
+      var diff = [];
+      for (var r = 0; r < N; r++) if (other[r] !== sol[r]) diff.push(r);
+      shuffle(diff, rng);
+      var moved = false;
+      for (var q = 0; q < diff.length && !moved; q++) {
+        var row = diff[q], c = other[row], idx = row * N + c, opts = [];
+        if (row > 0 && reg[idx - N] !== reg[idx]) opts.push(reg[idx - N]);
+        if (row < N - 1 && reg[idx + N] !== reg[idx]) opts.push(reg[idx + N]);
+        if (c > 0 && reg[idx - 1] !== reg[idx]) opts.push(reg[idx - 1]);
+        if (c < N - 1 && reg[idx + 1] !== reg[idx]) opts.push(reg[idx + 1]);
+        if (!opts.length || !connectedWithout(N, reg, idx, reg[idx])) continue;
+        reg[idx] = opts[(rng() * opts.length) | 0];
+        moved = true;
+      }
+      if (!moved) return false;
+    }
+    return false;
+  }
+  function makePuzzle(N, seed) {
+    for (var attempt = 0; attempt < 400; attempt++) {
+      var rng = mulberry32(hash2(seed, attempt));
+      var sol = randomQueens(N, rng);
+      var reg = growRegions(N, sol, rng);
+      if (repair(N, reg, sol, rng, 400)) {
+        return { N: N, reg: reg, sol: sol, attempts: attempt + 1, unique: true };
+      }
+    }
+    var rng2 = mulberry32(hash2(seed, 99999));
+    var s2 = randomQueens(N, rng2);
+    return { N: N, reg: growRegions(N, s2, rng2), sol: s2, attempts: 400, unique: false };
+  }
+  /*GEN-END*/
+
+  var SIZES = [8, 9, 10];
+  var st = { level: 1 };
+  var game = null;
+  var timerId = 0;
+  var cells = [];
+  var lastTap = { i: -1, t: 0, pushed: false, game: null };
+  var boardEl = document.getElementById('board');
+  var HEART = '<svg viewBox="0 0 24 24" class="heart{c}" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3.2 5 6.6 5c2 0 3.6 1.1 5.4 3 1.8-1.9 3.4-3 5.4-3 3.4 0 5.4 3.4 4.1 6.8C19.5 16.4 12 21 12 21z"/></svg>';
+  var NUT = '<span class="piece"><span class="nut" aria-hidden="true">🌰</span></span>';
+  var MARK = '<svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+  function fmt(ms) { var s = Math.floor(ms / 1000); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); }
+
+  try {
+    var saved = JSON.parse(localStorage.getItem('barudoko-v1') || '{}');
+    if (saved.level >= 1 && saved.level <= 100000) st.level = saved.level | 0;
+  } catch (e) {}
+  function save() { try { localStorage.setItem('barudoko-v1', JSON.stringify({ level: st.level })); } catch (e) {} }
+
+  /* board size: every run of three levels is a shuffled 8, 9, 10, so sizes mix but never stall on one */
+  function sizeFor(level) {
+    var block = Math.floor((level - 1) / 3), idx = (level - 1) % 3;
+    return shuffle(SIZES.slice(), mulberry32(hash2(block, 5)))[idx];
+  }
+
+  function startLevel(p) {
+    var N = p.N, g = [];
+    for (var r = 0; r < N; r++) { var row = []; for (var c = 0; c < N; c++) row.push(0); g.push(row); }
+    game = { N: N, reg: p.reg, sol: p.sol, g: g, hearts: 3, hints: 3, hist: [], over: false, won: false, t0: 0, elapsed: 0, puzzle: p };
+    lastTap = { i: -1, t: 0, pushed: false, game: null };
+    stopTimer();
+    hideOverlay();
+    build();
+    render();
+  }
+  function loadLevel() {
+    var N = sizeFor(st.level);
+    hideOverlay();
+    boardEl.classList.add('busy');
+    setTimeout(function () {
+      startLevel(makePuzzle(N, hash2(st.level, N)));
+      boardEl.classList.remove('busy');
+    }, 30);
+  }
+
+  function updateCs() {
+    if (!game) return;
+    boardEl.style.setProperty('--cs', ((boardEl.clientWidth || 300) / game.N) + 'px');
+  }
+
+  function build() {
+    var N = game.N, reg = game.reg;
+    boardEl.innerHTML = '';
+    boardEl.style.setProperty('--n', N);
+    cells = [];
+    for (var r = 0; r < N; r++) {
+      for (var c = 0; c < N; c++) {
+        var i = r * N + c, b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cell';
+        b.setAttribute('data-r', r);
+        b.setAttribute('data-c', c);
+        b.style.backgroundColor = 'var(--r' + reg[i] + ')';
+        var rt = c === N - 1 ? -1 : (reg[i + 1] !== reg[i] ? 1 : 0);
+        var bt = r === N - 1 ? -1 : (reg[i + N] !== reg[i] ? 1 : 0);
+        b.style.borderRightWidth = rt === 1 ? '3px' : (rt === 0 ? '1px' : '0');
+        b.style.borderBottomWidth = bt === 1 ? '3px' : (bt === 0 ? '1px' : '0');
+        b.style.borderRightColor = rt === 1 ? 'var(--line)' : 'var(--grid)';
+        b.style.borderBottomColor = bt === 1 ? 'var(--line)' : 'var(--grid)';
+        cells.push(b);
+        boardEl.appendChild(b);
+      }
+    }
+    updateCs();
+  }
+
+  function pieceCount() {
+    var n = 0;
+    for (var r = 0; r < game.N; r++) for (var c = 0; c < game.N; c++) if (game.g[r][c] === 1) n++;
+    return n;
+  }
+
+  function render() {
+    var N = game.N, r, c;
+    for (r = 0; r < N; r++) {
+      for (c = 0; c < N; c++) {
+        var v = game.g[r][c], el = cells[r * N + c];
+        var want = v === 1 ? 'p' : (v === 2 ? 'm' : 'e');
+        if (el.getAttribute('data-s') !== want) {
+          el.setAttribute('data-s', want);
+          el.innerHTML = v === 1 ? NUT : (v === 2 ? MARK : '');
+          el.setAttribute('aria-label', 'ڕیز ' + (r + 1) + '، ستوون ' + (c + 1) + (v === 1 ? '، قەزوان' : (v === 2 ? '، نیشانە' : '')));
+        }
+      }
+    }
+    $('level').textContent = st.level;
+    $('prog').textContent = pieceCount() + '/' + N;
+    var h = '';
+    for (var i = 0; i < 3; i++) h += HEART.replace('{c}', i < game.hearts ? '' : ' lost');
+    $('hearts').innerHTML = h;
+    $('hearts').setAttribute('aria-label', 'ژیان: ' + game.hearts + ' لە 3');
+    $('hintN').textContent = game.hints;
+    $('hint').disabled = game.hints <= 0 || game.over || game.won;
+    $('undo').disabled = !game.hist.length || game.over || game.won;
+    updateTime();
+  }
+
+  function updateTime() {
+    var ms = game.won || game.over ? game.elapsed : (game.t0 ? Date.now() - game.t0 : 0);
+    $('time').textContent = fmt(ms);
+  }
+  function startTimer() {
+    stopTimer();
+    timerId = setInterval(updateTime, 500);
+  }
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = 0; } }
+
+  function conflicts(r, c) {
+    var N = game.N, out = [];
+    for (var rr = 0; rr < N; rr++) {
+      for (var cc = 0; cc < N; cc++) {
+        if (game.g[rr][cc] !== 1) continue;
+        if (rr === r || cc === c || game.reg[rr * N + cc] === game.reg[r * N + c] || (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1)) out.push([rr, cc]);
+      }
+    }
+    return out;
+  }
+
+  function change(r, c, next) {
+    game.hist.push({ r: r, c: c, prev: game.g[r][c] });
+    game.g[r][c] = next;
+    render();
+  }
+
+  function flash(list, cls, ms) {
+    list.forEach(function (p) { cells[p[0] * game.N + p[1]].classList.add(cls); });
+    setTimeout(function () {
+      list.forEach(function (p) { cells[p[0] * game.N + p[1]].classList.remove(cls); });
+    }, ms);
+  }
+
+  /* single tap: toggle an X mark (a chestnut already there is lifted off) */
+  function singleTap(r, c) {
+    change(r, c, game.g[r][c] === 0 ? 2 : 0);
+  }
+  /* double tap: put a chestnut here, or lift the one that is here */
+  function placeNut(r, c) {
+    if (game.g[r][c] === 1) { change(r, c, 0); return; }
+    var bad = conflicts(r, c);
+    if (bad.length) {
+      game.hearts--;
+      var el = cells[r * game.N + c];
+      el.classList.remove('shake'); void el.offsetWidth;
+      flash([[r, c]], 'shake', 350);
+      flash(bad.concat([[r, c]]), 'bad', 800);
+      render();
+      if (game.hearts <= 0) lose();
+      return;
+    }
+    change(r, c, 1);
+    if (pieceCount() === game.N) win();
+  }
+
+  function onCell(r, c) {
+    if (!game || game.over || game.won) return;
+    if (!game.t0) { game.t0 = Date.now(); startTimer(); }
+    var i = r * game.N + c, now = Date.now();
+    if (lastTap.game === game && lastTap.i === i && now - lastTap.t < 320) {
+      /* second tap of a double tap: take back what the first tap did, then place */
+      if (lastTap.pushed && game.hist.length) {
+        var m = game.hist.pop();
+        game.g[m.r][m.c] = m.prev;
+      }
+      lastTap = { i: -1, t: 0, pushed: false, game: game };
+      placeNut(r, c);
+      return;
+    }
+    singleTap(r, c);
+    lastTap = { i: i, t: now, pushed: true, game: game };
+  }
+
+  boardEl.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('.cell') : null;
+    if (!t) return;
+    onCell(parseInt(t.getAttribute('data-r'), 10), parseInt(t.getAttribute('data-c'), 10));
+  });
+
+  $('undo').addEventListener('click', function () {
+    if (!game || !game.hist.length || game.over || game.won) return;
+    var m = game.hist.pop();
+    game.g[m.r][m.c] = m.prev;
+    render();
+  });
+
+  $('hint').addEventListener('click', function () {
+    if (!game || game.hints <= 0 || game.over || game.won) return;
+    var N = game.N, r, c;
+    if (!game.t0) { game.t0 = Date.now(); startTimer(); }
+    for (r = 0; r < N; r++) {
+      for (c = 0; c < N; c++) {
+        if (game.g[r][c] === 1 && game.sol[r] !== c) {
+          game.hints--;
+          change(r, c, 0);
+          flash([[r, c]], 'hint', 900);
+          return;
+        }
+      }
+    }
+    for (r = 0; r < N; r++) {
+      var has = false;
+      for (c = 0; c < N; c++) if (game.g[r][c] === 1) has = true;
+      if (!has) {
+        game.hints--;
+        change(r, game.sol[r], 1);
+        flash([[r, game.sol[r]]], 'hint', 900);
+        if (pieceCount() === N) win();
+        return;
+      }
+    }
+  });
+
+  $('restart').addEventListener('click', function () { if (game) startLevel(game.puzzle); });
+
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(updateCs).observe(boardEl);
+
+  /* end states */
+  function confetti() {
+    var h = '';
+    for (var i = 0; i < 14; i++) {
+      h += '<span style="left:' + ((i * 7 + Math.random() * 6) % 94).toFixed(1) + '%;animation-delay:' + (Math.random() * 1.6).toFixed(2) +
+        's;animation-duration:' + (2.2 + Math.random() * 1.6).toFixed(2) + 's;font-size:' + (20 + Math.random() * 16).toFixed(0) + 'px">🌰</span>';
+    }
+    $('confetti').innerHTML = h;
+  }
+  function showOverlay(html, onClick, withConfetti) {
+    $('card').innerHTML = html;
+    $('confetti').innerHTML = '';
+    if (withConfetti) confetti();
+    $('ov').hidden = false;
+    var b = $('ovbtn');
+    b.addEventListener('click', onClick);
+    b.focus();
+  }
+  function hideOverlay() { $('ov').hidden = true; $('confetti').innerHTML = ''; }
+
+  function win() {
+    game.won = true;
+    game.elapsed = Date.now() - game.t0;
+    stopTimer();
+    render();
+    setTimeout(function () {
+      showOverlay(
+        '<div class="big-nut" aria-hidden="true">🌰</div>' +
+        '<h2>ئافەرین!</h2>' +
+        '<p>ئاستی <bdi dir="ltr" class="n">' + st.level + '</bdi> تەواو بوو<br>کات: <bdi dir="ltr" class="n">' + fmt(game.elapsed) + '</bdi></p>' +
+        '<button type="button" class="primary" id="ovbtn">ئاستی دواتر</button>',
+        function () { st.level++; save(); loadLevel(); },
+        true
+      );
+    }, 450);
+  }
+  function lose() {
+    game.over = true;
+    game.elapsed = game.t0 ? Date.now() - game.t0 : 0;
+    stopTimer();
+    render();
+    setTimeout(function () {
+      showOverlay(
+        '<h2>ژیانەکانت تەواو بوون</h2>' +
+        '<p>هەوڵ بدەرەوە، هەمان ئاستە.</p>' +
+        '<button type="button" class="primary" id="ovbtn">دووبارە</button>',
+        function () { startLevel(game.puzzle); },
+        false
+      );
+    }, 500);
+  }
+
+  loadLevel();
+})();
+</script>
+
+</body></html>

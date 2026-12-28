@@ -1,0 +1,6 @@
+{
+  "name": "Barudoko",
+  "description": "Kurdish Sorani logic puzzle in the style of Queens. Place one chestnut in every colour region, row, and column without any touching, even diagonally.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

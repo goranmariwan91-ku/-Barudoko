@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Cream candy badge behind chestnut -->
+    <path
+        android:fillColor="#262A1F4D"
+        android:pathData="M54,28a29,29 0 1,0 0,58a29,29 0 1,0 0,-58z" />
+    <path
+        android:fillColor="#FFFFF8EC"
+        android:strokeColor="#FF2A1F4D"
+        android:strokeWidth="2.8"
+        android:pathData="M54,25a29,29 0 1,0 0,58a29,29 0 1,0 0,-58z" />
+
+    <!-- Chestnut body -->
+    <path
+        android:fillColor="#FF7A3B1E"
+        android:strokeColor="#FF2A1F4D"
+        android:strokeWidth="2.5"
+        android:strokeLineJoin="round"
+        android:pathData="M54,33C57,38 69,44 71,56C73,66 65,73 54,73C43,73 35,66 37,56C39,44 51,38 54,33Z" />
+
+    <!-- Warm glossy left highlight on chestnut -->
+    <path
+        android:fillColor="#FFA95F35"
+        android:pathData="M43,57C42,50 47,44 52,39C49,46 47,52 48,58C48.5,61 45,62 43,57Z" />
+
+    <!-- Tiny bright specular dot -->
+    <path
+        android:fillColor="#99FFD9B8"
+        android:pathData="M47,48.5a2,3.5 -20 1,0 1,0z" />
+
+    <!-- Chestnut soft pale base patch -->
+    <path
+        android:fillColor="#FFD8A97C"
+        android:pathData="M43,66C46.5,71 61.5,71 65,66C61,61.5 47,61.5 43,66Z" />
+
+    <!-- Tiny stem tuft -->
+    <path
+        android:fillColor="#FF4F2411"
+        android:pathData="M52,34.5L54,30L56,34.5Z" />
+</vector>
